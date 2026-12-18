@@ -271,77 +271,101 @@ function drawRepeated(ctx, x, y) {
 }
 
 // 文字っぽい形
+
+// ひらがなのような形を描く
 function drawAlmostChar(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(rand(-0.5, 0.5));
-  ctx.scale(rand(0.75, 1.25), rand(0.75, 1.25));
+  ctx.rotate(rand(-0.2, 0.2));
+  ctx.scale(rand(0.85, 1.15), rand(0.85, 1.15));
 
   ctx.strokeStyle = "#38332e";
-  ctx.lineWidth = rand(3, 6);
+  ctx.lineWidth = rand(3, 5);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.globalAlpha = rand(0.5, 0.9);
+  ctx.globalAlpha = rand(0.55, 0.85);
 
   const type = Math.floor(rand(0, 8));
 
   ctx.beginPath();
 
   if (type === 0) {
-    ctx.ellipse(0, 0, 15, 23, rand(-1, 1), 0, Math.PI * 1.8);
+    // 丸く書こうとした形
+    ctx.moveTo(-12, -15);
+    ctx.quadraticCurveTo(20, -25, 15, 5);
+    ctx.quadraticCurveTo(10, 28, -8, 18);
   } else if (type === 1) {
+    // 縦線とはね
     ctx.moveTo(-5, -25);
-    ctx.quadraticCurveTo(-15, 10, 5, 20);
-    ctx.quadraticCurveTo(15, 28, 20, 10);
+    ctx.quadraticCurveTo(-10, 5, 0, 18);
+    ctx.quadraticCurveTo(10, 28, 20, 10);
   } else if (type === 2) {
-    ctx.moveTo(-20, -10);
-    ctx.quadraticCurveTo(0, -25, 20, -5);
-    ctx.quadraticCurveTo(30, 10, 5, 20);
+    // 横にくるんとした形
+    ctx.moveTo(-20, -8);
+    ctx.quadraticCurveTo(0, -22, 15, -5);
+    ctx.quadraticCurveTo(28, 10, 5, 20);
   } else if (type === 3) {
-    ctx.moveTo(15, -20);
-    ctx.lineTo(-10, 0);
-    ctx.lineTo(15, 22);
-  } else if (type === 4) {
-    ctx.moveTo(-20, 10);
+    // 山のような形
+    ctx.moveTo(-20, 15);
     ctx.quadraticCurveTo(-5, -20, 5, 0);
-    ctx.quadraticCurveTo(15, 20, 22, -5);
+    ctx.quadraticCurveTo(15, 20, 23, -12);
+  } else if (type === 4) {
+    // くるんとした形
+    ctx.moveTo(12, -20);
+    ctx.bezierCurveTo(-20, -25, -20, 25, 5, 18);
+    ctx.quadraticCurveTo(25, 12, 10, -2);
   } else if (type === 5) {
-    ctx.arc(0, 0, 15, 0, Math.PI * 1.7);
-    ctx.moveTo(8, -15);
-    ctx.lineTo(20, 15);
+    // 丸と短い線
+    ctx.arc(-3, 0, 14, 0, Math.PI * 1.7);
+    ctx.moveTo(10, -15);
+    ctx.lineTo(20, 12);
   } else if (type === 6) {
-    ctx.moveTo(-5, -25);
-    ctx.bezierCurveTo(20, -10, -20, 10, 10, 25);
+    // 縦に長いくねくね
+    ctx.moveTo(0, -25);
+    ctx.bezierCurveTo(20, -10, -20, 5, 8, 25);
   } else {
-    ctx.moveTo(-15, -15);
-    ctx.lineTo(15, 15);
-    ctx.moveTo(15, -15);
-    ctx.lineTo(-5, 10);
+    // 交差するような形
+    ctx.moveTo(-18, -15);
+    ctx.quadraticCurveTo(5, 0, 18, 15);
+    ctx.moveTo(15, -18);
+    ctx.quadraticCurveTo(0, 0, -12, 18);
   }
 
   ctx.stroke();
+
+  // ときどき書き直した跡を足す
+  if (Math.random() < 0.3) {
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rand(-10, 0), rand(-15, 0));
+    ctx.quadraticCurveTo(
+      rand(-5, 15), rand(-5, 15),
+      rand(5, 20), rand(5, 20)
+    );
+    ctx.stroke();
+  }
+
   ctx.restore();
 }
 
+
 // ひとつ分の文字っぽい落書き
 function drawScribbleGroup(ctx, x, y) {
+  // メインの文字っぽい形
   drawAlmostChar(ctx, x, y);
 
-  // ときどき同じ場所をなぞる
-  if (Math.random() < 0.4) {
-    drawRepeated(ctx, x + rand(-8, 8), y + rand(-5, 5));
+  // ときどき隣に重ね書き
+  if (Math.random() < 0.2) {
+    drawAlmostChar(ctx, x + rand(-5, 5), y + rand(-5, 5));
   }
 
-  // ときどき重ね書き
-  if (Math.random() < 0.35) {
-    drawAlmostChar(ctx, x + rand(-8, 8), y + rand(-8, 8));
-  }
-
-  // ぐるぐる
-  if (Math.random() < 0.25) {
-    drawLoop(ctx, x + rand(-12, 12), y + rand(-12, 12));
+  // たまに小さな丸を描く
+  if (Math.random() < 0.15) {
+    drawLoop(ctx, x + rand(-8, 8), y + rand(-8, 8));
   }
 }
+
 
 // 勢い余ってぐちゃぐちゃに書いた跡
 function drawMess(ctx, x, y) {
@@ -402,19 +426,14 @@ function drawLetter(message) {
     }
   });
 
-  // 文字の間に少しだけ自由な落書き
-  for (let i = 0; i < 5; i++) {
-    const x = rand(25, 875);
-    const y = rand(30, 300);
+  // 文字の間に少しだけ落書き
+for (let i = 0; i < 2; i++) {
+  const x = rand(25, 875);
+  const y = rand(30, 300);
 
-    if (Math.random() < 0.5) {
-      drawLoop(ctx, x, y);
-    } else {
-      drawWave(ctx, x, y);
-    }
-  }
+  drawLoop(ctx, x, y);
 }
-
+}
 function nextQuestion() {
   if (remaining.length === 0) {
     remaining = questions.map((_, i) => i);
