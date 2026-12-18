@@ -546,18 +546,24 @@ function showFinalResult() {
 
   document.getElementById("next").onclick = restartGame;
 }
-
+  
 function restartGame() {
   score = 0;
   number = 0;
   remaining = [];
+
+  document.querySelector(".letter").innerHTML =
+    '<p>🎅 サンタさんへ</p>' +
+    '<canvas id="scribble" width="900" height="330"></canvas>' +
+    '<p>おねがいします！</p>' +
+    '<p>🎄 より</p>';
 
   document.getElementById("answer").hidden = false;
   document.getElementById("next").textContent = "次の手紙へ ➜";
   document.getElementById("next").onclick = nextQuestion;
 
   nextQuestion();
-}
+  }
 nextQuestion();
 </script>
 
