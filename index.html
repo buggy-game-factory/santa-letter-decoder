@@ -512,7 +512,52 @@ function checkAnswer() {
   document.getElementById("check").hidden = true;
   document.getElementById("next").hidden = false;
 }
+function showFinalResult() {
+  const rate = Math.round(score / questions.length * 100);
 
+  let message = "";
+
+  if (score === 8) {
+    message = "🎅 サンタ公認！天才解読士！";
+  } else if (score >= 5) {
+    message = "🎄 なかなかの解読マスター！";
+  } else if (score >= 2) {
+    message = "🎁 サンタさん、もう少し頑張って！";
+  } else {
+    message = "🤣 子どもの字は難解すぎる！";
+  }
+
+  document.querySelector(".letter").innerHTML =
+    "<h2>🎅 解読結果発表！</h2>" +
+    "<p style='font-size:36px;font-weight:bold'>" +
+    score + " / " + questions.length + " 問正解！</p>" +
+    "<p style='font-size:24px'>" + rate + "%</p>" +
+    "<p>" + message + "</p>";
+
+  document.getElementById("number").textContent = "全問終了！";
+  document.getElementById("result").innerHTML =
+    "あなたの解読力はいかがでしたか？<br>" +
+    "ぜひ家族や友達にも挑戦してもらってね！";
+
+  document.getElementById("answer").hidden = true;
+  document.getElementById("check").hidden = true;
+  document.getElementById("next").hidden = false;
+  document.getElementById("next").textContent = "もう一度遊ぶ！";
+
+  document.getElementById("next").onclick = restartGame;
+}
+
+function restartGame() {
+  score = 0;
+  number = 0;
+  remaining = [];
+
+  document.getElementById("answer").hidden = false;
+  document.getElementById("next").textContent = "次の手紙へ ➜";
+  document.getElementById("next").onclick = nextQuestion;
+
+  nextQuestion();
+}
 nextQuestion();
 </script>
 
