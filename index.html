@@ -1,1 +1,106 @@
 
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>サンタへの手紙、読める？</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #102c28;
+  color: #fff8e8;
+  font-family: sans-serif;
+  text-align: center;
+}
+h1 { color: #f5d58a; font-size: 25px; }
+.subtitle { color: #c9d9ce; }
+.letter {
+  background: #fff3d8;
+  color: #493322;
+  border-radius: 12px;
+  padding: 28px 16px;
+  margin: 28px auto;
+  max-width: 420px;
+  box-shadow: 0 5px 15px #0005;
+}
+.handwriting {
+  font-size: 27px;
+  line-height: 1.8;
+  font-family: cursive;
+  transform: rotate(-2deg);
+}
+input {
+  width: 100%;
+  max-width: 380px;
+  padding: 15px;
+  border-radius: 8px;
+  border: none;
+  font-size: 17px;
+  margin: 12px 0;
+}
+button {
+  background: #c53c3c;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 15px 35px;
+  font-size: 17px;
+  cursor: pointer;
+}
+#result {
+  margin: 22px auto;
+  font-size: 18px;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+
+<h1>🎄 サンタへの手紙、読める？</h1>
+<p class="subtitle">親の読解力が試されるクリスマスゲーム</p>
+
+<div class="letter">
+  <p>サンタさんへ</p>
+  <div class="handwriting">
+    ぷりんせすの<br>
+    ぴんくの<br>
+    おもちゃがほちい！
+  </div>
+  <p>おねがいします！</p>
+  <p>🎅 より</p>
+</div>
+
+<p>さて、この子が欲しいものは？</p>
+
+<input id="answer" placeholder="プレゼントを入力してね">
+
+<br>
+<button onclick="checkAnswer()">解読する！</button>
+
+<div id="result"></div>
+
+<script>
+function checkAnswer() {
+  const answer = document.getElementById("answer").value.trim();
+  const result = document.getElementById("result");
+
+  if (
+    answer.includes("プリンセス") ||
+    answer.includes("ピンク") ||
+    answer.includes("おもちゃ")
+  ) {
+    result.innerHTML = "🎉 正解！！<br>サンタさん、これで準備できるね！";
+  } else if (answer === "") {
+    result.textContent = "まずは解読してみてね！";
+  } else {
+    result.innerHTML = "🤔 ざんねん！<br>もう一度、手紙をよく読んでみよう！";
+  }
+}
+</script>
+
+</body>
+</html>
