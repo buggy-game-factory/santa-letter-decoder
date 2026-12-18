@@ -65,7 +65,6 @@ button {
 }
 
 #next { background: #27765c; }
-button:disabled { opacity: .5; }
 
 #result {
   margin: 20px auto;
@@ -84,8 +83,6 @@ button:disabled { opacity: .5; }
   border-radius: 10px;
   margin-top: 14px;
 }
-
-.hidden { display: none; }
 </style>
 </head>
 
@@ -190,94 +187,12 @@ function pencilLine(ctx, points, width) {
   ctx.restore();
 }
 
-// ぐるぐる
-function drawLoop(ctx, x, y) {
-  ctx.save();
-  ctx.strokeStyle = "#38332e";
-  ctx.lineWidth = rand(2, 5);
-  ctx.globalAlpha = rand(0.4, 0.8);
-  ctx.lineCap = "round";
-
-  ctx.beginPath();
-
-  const rx = rand(8, 25);
-  const ry = rand(7, 23);
-  const turns = rand(1.5, 3.5);
-  const start = rand(0, 6);
-
-  for (let i = 0; i <= 60; i++) {
-    const a = start + (i / 60) * Math.PI * 2 * turns;
-    const r = 0.5 + i / 120;
-    const px = x + Math.cos(a) * rx * r;
-    const py = y + Math.sin(a) * ry * r;
-
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-
-  ctx.stroke();
-  ctx.restore();
-}
-
-// 波線
-function drawWave(ctx, x, y) {
-  const points = [];
-  const length = rand(20, 55);
-  const amplitude = rand(5, 18);
-  const frequency = rand(1.5, 4);
-
-  for (let i = 0; i <= 18; i++) {
-    const px = x + length * i / 18;
-    const py = y + Math.sin(i / 18 * Math.PI * 2 * frequency)
-      * amplitude + rand(-2, 2);
-
-    points.push([px, py]);
-  }
-
-  pencilLine(ctx, points);
-}
-
-// ギザギザ線
-function drawZigzag(ctx, x, y) {
-  const points = [];
-  let px = x;
-  let py = y;
-
-  points.push([px, py]);
-
-  for (let i = 0; i < 6; i++) {
-    px += rand(5, 13);
-    py += rand(-17, 17);
-    points.push([px, py]);
-  }
-
-  pencilLine(ctx, points);
-}
-
-// 何度もなぞる
-function drawRepeated(ctx, x, y) {
-  const length = rand(20, 45);
-
-  for (let i = 0; i < 3; i++) {
-    const offset = rand(-5, 5);
-
-    pencilLine(ctx, [
-      [x + offset, y + offset],
-      [x + length * 0.3, y + rand(-12, 12)],
-      [x + length * 0.7, y + rand(-12, 12)],
-      [x + length, y + rand(-12, 12)]
-    ], rand(2, 5));
-  }
-}
-
-// 文字っぽい形
-
-// ひらがなのような形を描く
+// ひらがなに見えるけど読めない幼児文字
 function drawAlmostChar(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(rand(-0.2, 0.2));
-  ctx.scale(rand(0.85, 1.15), rand(0.85, 1.15));
+  ctx.rotate(rand(-0.12, 0.12));
+  ctx.scale(rand(0.85, 1.2), rand(0.85, 1.2));
 
   ctx.strokeStyle = "#38332e";
   ctx.lineWidth = rand(3, 5);
@@ -285,103 +200,105 @@ function drawAlmostChar(ctx, x, y) {
   ctx.lineJoin = "round";
   ctx.globalAlpha = rand(0.55, 0.85);
 
-  const type = Math.floor(rand(0, 8));
+  const type = Math.floor(rand(0, 10));
 
   ctx.beginPath();
 
   if (type === 0) {
-    // 丸く書こうとした形
-    ctx.moveTo(-12, -15);
-    ctx.quadraticCurveTo(20, -25, 15, 5);
-    ctx.quadraticCurveTo(10, 28, -8, 18);
+    // のっぽい
+    ctx.moveTo(-15, -10);
+    ctx.bezierCurveTo(-25, -30, 20, -30, 17, 0);
+    ctx.bezierCurveTo(15, 25, -15, 25, -8, 5);
   } else if (type === 1) {
-    // 縦線とはね
-    ctx.moveTo(-5, -25);
-    ctx.quadraticCurveTo(-10, 5, 0, 18);
-    ctx.quadraticCurveTo(10, 28, 20, 10);
+    // しっぽい
+    ctx.moveTo(-5, -27);
+    ctx.quadraticCurveTo(-10, 5, 0, 17);
+    ctx.quadraticCurveTo(12, 30, 22, 10);
   } else if (type === 2) {
-    // 横にくるんとした形
-    ctx.moveTo(-20, -8);
-    ctx.quadraticCurveTo(0, -22, 15, -5);
-    ctx.quadraticCurveTo(28, 10, 5, 20);
+    // つっぽい
+    ctx.moveTo(-20, -12);
+    ctx.quadraticCurveTo(0, -25, 20, -8);
+    ctx.quadraticCurveTo(30, 5, 8, 20);
   } else if (type === 3) {
-    // 山のような形
-    ctx.moveTo(-20, 15);
-    ctx.quadraticCurveTo(-5, -20, 5, 0);
-    ctx.quadraticCurveTo(15, 20, 23, -12);
+    // くっぽい
+    ctx.moveTo(15, -23);
+    ctx.quadraticCurveTo(-5, 0, -18, 5);
+    ctx.quadraticCurveTo(0, 15, 18, 27);
   } else if (type === 4) {
-    // くるんとした形
-    ctx.moveTo(12, -20);
-    ctx.bezierCurveTo(-20, -25, -20, 25, 5, 18);
-    ctx.quadraticCurveTo(25, 12, 10, -2);
+    // あっぽい
+    ctx.moveTo(-15, -18);
+    ctx.quadraticCurveTo(5, -25, 18, -12);
+    ctx.quadraticCurveTo(25, 8, 0, 22);
+    ctx.moveTo(-5, -20);
+    ctx.quadraticCurveTo(-10, 0, -3, 25);
   } else if (type === 5) {
-    // 丸と短い線
-    ctx.arc(-3, 0, 14, 0, Math.PI * 1.7);
-    ctx.moveTo(10, -15);
-    ctx.lineTo(20, 12);
-  } else if (type === 6) {
-    // 縦に長いくねくね
+    // まっぽい
+    ctx.moveTo(-15, -18);
+    ctx.quadraticCurveTo(5, -12, 18, -18);
     ctx.moveTo(0, -25);
-    ctx.bezierCurveTo(20, -10, -20, 5, 8, 25);
+    ctx.quadraticCurveTo(-8, 0, 0, 15);
+    ctx.quadraticCurveTo(15, 28, 20, 8);
+  } else if (type === 6) {
+    // すっぽい
+    ctx.moveTo(-18, -12);
+    ctx.quadraticCurveTo(0, -20, 18, -10);
+    ctx.moveTo(0, -25);
+    ctx.quadraticCurveTo(-12, 0, 8, 15);
+    ctx.quadraticCurveTo(22, 25, 15, 5);
+  } else if (type === 7) {
+    // へっぽい
+    ctx.moveTo(-23, 10);
+    ctx.quadraticCurveTo(-10, -20, 0, 0);
+    ctx.quadraticCurveTo(12, 20, 23, -8);
+  } else if (type === 8) {
+    // 丸と払い
+    ctx.moveTo(-12, -15);
+    ctx.bezierCurveTo(-30, 10, 10, 30, 12, 0);
+    ctx.moveTo(8, -5);
+    ctx.quadraticCurveTo(15, 8, 24, 20);
   } else {
-    // 交差するような形
-    ctx.moveTo(-18, -15);
-    ctx.quadraticCurveTo(5, 0, 18, 15);
-    ctx.moveTo(15, -18);
-    ctx.quadraticCurveTo(0, 0, -12, 18);
+    // 交差する形
+    ctx.moveTo(-15, -20);
+    ctx.quadraticCurveTo(5, -5, 18, 15);
+    ctx.moveTo(15, -20);
+    ctx.quadraticCurveTo(-5, 0, -15, 20);
+    ctx.moveTo(-12, 0);
+    ctx.lineTo(15, 0);
   }
 
   ctx.stroke();
 
-  // ときどき書き直した跡を足す
-  if (Math.random() < 0.3) {
-    ctx.globalAlpha = 0.35;
+  // 書き直した跡
+  if (Math.random() < 0.35) {
+    ctx.globalAlpha = 0.3;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(rand(-10, 0), rand(-15, 0));
+    ctx.moveTo(rand(-12, 5), rand(-15, 5));
     ctx.quadraticCurveTo(
-      rand(-5, 15), rand(-5, 15),
+      rand(-5, 15), rand(-10, 15),
       rand(5, 20), rand(5, 20)
     );
     ctx.stroke();
   }
 
+  // ときどき点を足す
+  if (Math.random() < 0.2) {
+    ctx.beginPath();
+    ctx.arc(rand(-15, 15), rand(-25, 20), rand(1.5, 3), 0, Math.PI * 2);
+    ctx.fillStyle = "#38332e";
+    ctx.fill();
+  }
+
   ctx.restore();
 }
 
-
-// ひとつ分の文字っぽい落書き
+// ひとつ分の文字
 function drawScribbleGroup(ctx, x, y) {
-  // メインの文字っぽい形
   drawAlmostChar(ctx, x, y);
 
-  // ときどき隣に重ね書き
-  if (Math.random() < 0.2) {
-    drawAlmostChar(ctx, x + rand(-5, 5), y + rand(-5, 5));
+  if (Math.random() < 0.3) {
+    drawAlmostChar(ctx, x + rand(-3, 3), y + rand(-3, 3));
   }
-
-  // たまに小さな丸を描く
-  if (Math.random() < 0.15) {
-    drawLoop(ctx, x + rand(-8, 8), y + rand(-8, 8));
-  }
-}
-
-
-// 勢い余ってぐちゃぐちゃに書いた跡
-function drawMess(ctx, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rand(-0.5, 0.5));
-
-  for (let i = 0; i < 5; i++) {
-    drawLoop(ctx, rand(-18, 18), rand(-18, 18));
-  }
-
-  for (let i = 0; i < 3; i++) {
-    drawZigzag(ctx, rand(-15, 15), rand(-15, 15));
-  }
-
-  ctx.restore();
 }
 
 // 手紙全体を描く
@@ -393,7 +310,6 @@ function drawLetter(message) {
 
   const chars = Array.from(message);
 
-  // 左から右へ書いたように配置
   const perLine = 9;
   const startX = 65;
   const startY = 85;
@@ -411,29 +327,15 @@ function drawLetter(message) {
 
     ctx.save();
     ctx.translate(x, y);
-
-    // 子どもらしい大きさ・傾きのばらつき
     ctx.rotate(rand(-0.35, 0.35));
     ctx.scale(rand(0.8, 1.3), rand(0.8, 1.3));
 
     drawScribbleGroup(ctx, 0, 0);
 
     ctx.restore();
-
-    // ときどき勢い余って書きなぐる
-    if (Math.random() < 0.08) {
-      drawMess(ctx, x + rand(-10, 10), y + rand(-8, 8));
-    }
   });
-
-  // 文字の間に少しだけ落書き
-for (let i = 0; i < 2; i++) {
-  const x = rand(25, 875);
-  const y = rand(30, 300);
-
-  drawLoop(ctx, x, y);
 }
-}
+
 function nextQuestion() {
   if (remaining.length === 0 && number > 0) {
     showFinalResult();
@@ -489,15 +391,12 @@ function checkAnswer() {
 
   if (correct) {
     score++;
-
     result.innerHTML =
-      "🎉 正解！！<br>" +
-      "サンタさん、これで準備できるね！";
+      "🎉 正解！！<br>サンタさん、これで準備できるね！";
     result.className = "correct";
   } else {
     result.innerHTML =
-      "🤔 おしい！<br>" +
-      "正解は「" + current.answer + "」でした！";
+      "🤔 おしい！<br>正解は「" + current.answer + "」でした！";
     result.className = "wrong";
   }
 
@@ -512,6 +411,7 @@ function checkAnswer() {
   document.getElementById("check").hidden = true;
   document.getElementById("next").hidden = false;
 }
+
 function showFinalResult() {
   const rate = Math.round(score / questions.length * 100);
 
@@ -535,6 +435,7 @@ function showFinalResult() {
     "<p>" + message + "</p>";
 
   document.getElementById("number").textContent = "全問終了！";
+
   document.getElementById("result").innerHTML =
     "あなたの解読力はいかがでしたか？<br>" +
     "ぜひ家族や友達にも挑戦してもらってね！";
@@ -543,10 +444,9 @@ function showFinalResult() {
   document.getElementById("check").hidden = true;
   document.getElementById("next").hidden = false;
   document.getElementById("next").textContent = "もう一度遊ぶ！";
-
   document.getElementById("next").onclick = restartGame;
 }
-  
+
 function restartGame() {
   score = 0;
   number = 0;
@@ -563,7 +463,8 @@ function restartGame() {
   document.getElementById("next").onclick = nextQuestion;
 
   nextQuestion();
-  }
+}
+
 nextQuestion();
 </script>
 
