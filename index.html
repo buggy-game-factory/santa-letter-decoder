@@ -1,13 +1,13 @@
 
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>サンタへの手紙、読める？</title>
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 24px 16px;
@@ -16,23 +16,38 @@ body {
   font-family: sans-serif;
   text-align: center;
 }
-h1 { color: #f5d58a; font-size: 25px; }
+
+h1 {
+  color: #f5d58a;
+  font-size: 25px;
+}
+
 .subtitle { color: #c9d9ce; }
+
+.info {
+  margin: 20px auto;
+  color: #f5d58a;
+}
+
 .letter {
   background: #fff3d8;
   color: #493322;
   border-radius: 12px;
   padding: 28px 16px;
-  margin: 28px auto;
+  margin: 25px auto;
   max-width: 420px;
   box-shadow: 0 5px 15px #0005;
 }
+
 .handwriting {
-  font-size: 27px;
-  line-height: 1.8;
+  font-size: 28px;
+  line-height: 2;
   font-family: cursive;
   transform: rotate(-2deg);
+  white-space: pre-line;
+  min-height: 120px;
 }
+
 input {
   width: 100%;
   max-width: 380px;
@@ -42,36 +57,70 @@ input {
   font-size: 17px;
   margin: 12px 0;
 }
+
 button {
   background: #c53c3c;
   color: white;
   border: none;
   border-radius: 30px;
-  padding: 15px 35px;
+  padding: 14px 28px;
   font-size: 17px;
+  margin: 6px;
   cursor: pointer;
 }
-#result {
-  margin: 22px auto;
-  font-size: 18px;
-  line-height: 1.6;
+
+button:disabled {
+  opacity: .5;
 }
+
+#result {
+  margin: 20px auto;
+  min-height: 65px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.correct {
+  animation: bounce .5s ease;
+  color: #ffe28b;
+}
+
+.wrong {
+  animation: shake .4s ease;
+  color: #ffb7a8;
+}
+
+@keyframes bounce {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+#next { background: #27765c; }
 </style>
 </head>
+
 <body>
 
 <h1>🎄 サンタへの手紙、読める？</h1>
 <p class="subtitle">親の読解力が試されるクリスマスゲーム</p>
 
+<div class="info">
+  <span id="number">第1問</span>
+  <br>
+  正解数：<span id="score">0</span>
+</div>
+
 <div class="letter">
-  <p>サンタさんへ</p>
-  <div class="handwriting">
-    ぷりんせすの<br>
-    ぴんくの<br>
-    おもちゃがほちい！
-  </div>
+  <p>🎅 サンタさんへ</p>
+  <div class="handwriting" id="letter"></div>
   <p>おねがいします！</p>
-  <p>🎅 より</p>
+  <p>🎄 より</p>
 </div>
 
 <p>さて、この子が欲しいものは？</p>
@@ -79,27 +128,124 @@ button {
 <input id="answer" placeholder="プレゼントを入力してね">
 
 <br>
-<button onclick="checkAnswer()">解読する！</button>
+<button id="check" onclick="checkAnswer()">解読する！</button>
+<button id="next" onclick="nextQuestion()" hidden>次の手紙へ ➜</button>
 
 <div id="result"></div>
 
 <script>
+const questions = [
+  {
+    letter: "ぷりんせすの\nぴんくの\nおもちゃがほちい！",
+    answer: "プリンセスのおもちゃ",
+    keywords: ["プリンセス", "ぴんく", "ピンク"]
+  },
+  {
+    letter: "あんぱんまんの\nあかい くるまが\nほちいの！",
+    answer: "アンパンマンの車",
+    keywords: ["アンパンマン", "あんぱんまん"]
+  },
+  {
+    letter: "きらきらの\nぴかぴかの\nくちゅがほちい！",
+    answer: "キラキラの靴",
+    keywords: ["くつ", "靴", "シューズ"]
+  },
+  {
+    letter: "おっきい\nくましゃん\nだっこちたい！",
+    answer: "大きなクマのぬいぐるみ",
+    keywords: ["くま", "クマ", "熊"]
+  },
+  {
+    letter: "ぷりきゅあの\nすてっきで\nまほうちたい！",
+    answer: "プリキュアのステッキ",
+    keywords: ["ステッキ", "すてっき", "魔法"]
+  },
+  {
+    letter: "ちいちゃい\nねこしゃんの\nおにんぎょう！",
+    answer: "猫のぬいぐるみ",
+    keywords: ["ねこ", "猫", "ネコ"]
+  },
+  {
+    letter: "おかち いっぱい\nたべたいの！\nちょこれーと！",
+    answer: "チョコレート",
+    keywords: ["チョコ", "ちょこれーと"]
+  }
+];
+
+let remaining = [];
+let current = null;
+let score = 0;
+let number = 0;
+let answered = false;
+
+function nextQuestion() {
+  if (remaining.length === 0) {
+    remaining = questions.map((_, i) => i);
+  }
+
+  const randomIndex = Math.floor(Math.random() * remaining.length);
+  const selected = remaining.splice(randomIndex, 1)[0];
+
+  current = questions[selected];
+  number++;
+  answered = false;
+
+  document.getElementById("letter").textContent = current.letter;
+  document.getElementById("number").textContent =
+    "第" + number + "問";
+  document.getElementById("score").textContent = score;
+  document.getElementById("answer").value = "";
+  document.getElementById("answer").disabled = false;
+  document.getElementById("result").textContent = "";
+  document.getElementById("result").className = "";
+  document.getElementById("check").hidden = false;
+  document.getElementById("next").hidden = true;
+  document.getElementById("answer").focus();
+}
+
 function checkAnswer() {
-  const answer = document.getElementById("answer").value.trim();
+  if (answered) return;
+
+  const input = document.getElementById("answer").value
+    .trim()
+    .replace(/\s/g, "")
+    .toLowerCase();
+
   const result = document.getElementById("result");
 
-  if (
-    answer.includes("プリンセス") ||
-    answer.includes("ピンク") ||
-    answer.includes("おもちゃ")
-  ) {
-    result.innerHTML = "🎉 正解！！<br>サンタさん、これで準備できるね！";
-  } else if (answer === "") {
-    result.textContent = "まずは解読してみてね！";
-  } else {
-    result.innerHTML = "🤔 ざんねん！<br>もう一度、手紙をよく読んでみよう！";
+  if (!input) {
+    result.textContent = "まずは答えを入力してね！";
+    return;
   }
+
+  answered = true;
+
+  const correct = current.keywords.some(word =>
+    input.includes(word.toLowerCase())
+  );
+
+  if (correct) {
+    score++;
+    result.innerHTML =
+      "🎉🎉 大正解！！<br>" +
+      "正解は「" + current.answer + "」！<br>" +
+      "サンタさんも大喜び！🎅✨";
+    result.className = "correct";
+  } else {
+    result.innerHTML =
+      "🎁 おしい！！<br>" +
+      "正解は「" + current.answer + "」でした！<br>" +
+      "次の手紙に挑戦しよう！";
+    result.className = "wrong";
+  }
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("answer").disabled = true;
+  document.getElementById("check").hidden = true;
+  document.getElementById("next").hidden = false;
 }
+
+nextQuestion();
 </script>
 
 </body>
