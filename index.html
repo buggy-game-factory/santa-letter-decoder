@@ -435,6 +435,11 @@ for (let i = 0; i < 2; i++) {
 }
 }
 function nextQuestion() {
+  if (remaining.length === 0 && number > 0) {
+    showFinalResult();
+    return;
+  }
+
   if (remaining.length === 0) {
     remaining = questions.map((_, i) => i);
   }
