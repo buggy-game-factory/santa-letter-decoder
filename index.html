@@ -170,14 +170,14 @@ function rand(min, max) {
   return Math.random() * (max - min) + min;
 }
 
-// 鉛筆の線を描く
+// 鉛筆の線
 function pencilLine(ctx, points, width) {
   ctx.save();
   ctx.strokeStyle = "#38332e";
   ctx.lineWidth = width || rand(2, 5);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.globalAlpha = rand(0.35, 0.8);
+  ctx.globalAlpha = rand(0.4, 0.85);
 
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
@@ -208,7 +208,6 @@ function drawLoop(ctx, x, y) {
   for (let i = 0; i <= 60; i++) {
     const a = start + (i / 60) * Math.PI * 2 * turns;
     const r = 0.5 + i / 120;
-
     const px = x + Math.cos(a) * rx * r;
     const py = y + Math.sin(a) * ry * r;
 
@@ -226,12 +225,11 @@ function drawWave(ctx, x, y) {
   const length = rand(20, 55);
   const amplitude = rand(5, 18);
   const frequency = rand(1.5, 4);
-  const tilt = rand(-0.4, 0.4);
 
   for (let i = 0; i <= 18; i++) {
     const px = x + length * i / 18;
     const py = y + Math.sin(i / 18 * Math.PI * 2 * frequency)
-      * amplitude + tilt * (px - x);
+      * amplitude + rand(-2, 2);
 
     points.push([px, py]);
   }
@@ -256,26 +254,28 @@ function drawZigzag(ctx, x, y) {
   pencilLine(ctx, points);
 }
 
-// 何度もなぞったような線
+// 何度もなぞる
 function drawRepeated(ctx, x, y) {
+  const length = rand(20, 45);
+
   for (let i = 0; i < 3; i++) {
     const offset = rand(-5, 5);
 
     pencilLine(ctx, [
       [x + offset, y + offset],
-      [x + rand(8, 20), y + rand(-10, 10)],
-      [x + rand(20, 40), y + rand(-8, 8)],
-      [x + rand(30, 50), y + rand(-12, 12)]
-    ], rand(1.5, 4));
+      [x + length * 0.3, y + rand(-12, 12)],
+      [x + length * 0.7, y + rand(-12, 12)],
+      [x + length, y + rand(-12, 12)]
+    ], rand(2, 5));
   }
 }
 
-// ひらがなっぽい形を描く（ただし正しい文字ではない）
+// 文字っぽい形
 function drawAlmostChar(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(rand(-0.7, 0.7));
-  ctx.scale(rand(0.7, 1.3), rand(0.7, 1.3));
+  ctx.rotate(rand(-0.5, 0.5));
+  ctx.scale(rand(0.75, 1.25), rand(0.75, 1.25));
 
   ctx.strokeStyle = "#38332e";
   ctx.lineWidth = rand(3, 6);
@@ -288,39 +288,31 @@ function drawAlmostChar(ctx, x, y) {
   ctx.beginPath();
 
   if (type === 0) {
-    // 「の」っぽいぐるぐる
     ctx.ellipse(0, 0, 15, 23, rand(-1, 1), 0, Math.PI * 1.8);
   } else if (type === 1) {
-    // 「し」っぽい形
     ctx.moveTo(-5, -25);
     ctx.quadraticCurveTo(-15, 10, 5, 20);
     ctx.quadraticCurveTo(15, 28, 20, 10);
   } else if (type === 2) {
-    // 「つ」っぽい形
     ctx.moveTo(-20, -10);
     ctx.quadraticCurveTo(0, -25, 20, -5);
     ctx.quadraticCurveTo(30, 10, 5, 20);
   } else if (type === 3) {
-    // 「く」っぽい形
     ctx.moveTo(15, -20);
     ctx.lineTo(-10, 0);
     ctx.lineTo(15, 22);
   } else if (type === 4) {
-    // 「へ」っぽい形
     ctx.moveTo(-20, 10);
     ctx.quadraticCurveTo(-5, -20, 5, 0);
     ctx.quadraticCurveTo(15, 20, 22, -5);
   } else if (type === 5) {
-    // 丸と線
     ctx.arc(0, 0, 15, 0, Math.PI * 1.7);
     ctx.moveTo(8, -15);
     ctx.lineTo(20, 15);
   } else if (type === 6) {
-    // ぐにゃぐにゃの縦線
     ctx.moveTo(-5, -25);
     ctx.bezierCurveTo(20, -10, -20, 10, 10, 25);
   } else {
-    // 交差した線
     ctx.moveTo(-15, -15);
     ctx.lineTo(15, 15);
     ctx.moveTo(15, -15);
@@ -331,29 +323,41 @@ function drawAlmostChar(ctx, x, y) {
   ctx.restore();
 }
 
-// ひとつの「文字」のつもりで描いた落書き
-
+// ひとつ分の文字っぽい落書き
 function drawScribbleGroup(ctx, x, y) {
-  // 文字っぽい形を中心にする
   drawAlmostChar(ctx, x, y);
 
+  // ときどき同じ場所をなぞる
+  if (Math.random() < 0.4) {
+    drawRepeated(ctx, x + rand(-8, 8), y + rand(-5, 5));
+  }
+
   // ときどき重ね書き
-  if (Math.random() < 0.45) {
+  if (Math.random() < 0.35) {
     drawAlmostChar(ctx, x + rand(-8, 8), y + rand(-8, 8));
   }
 
-  // 周囲に子どもらしい落書きを追加
-  if (Math.random() < 0.6) {
-    drawLoop(ctx, x + rand(-15, 20), y + rand(-15, 20));
+  // ぐるぐる
+  if (Math.random() < 0.25) {
+    drawLoop(ctx, x + rand(-12, 12), y + rand(-12, 12));
+  }
+}
+
+// 勢い余ってぐちゃぐちゃに書いた跡
+function drawMess(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rand(-0.5, 0.5));
+
+  for (let i = 0; i < 5; i++) {
+    drawLoop(ctx, rand(-18, 18), rand(-18, 18));
   }
 
-  if (Math.random() < 0.7) {
-    drawWave(ctx, x + rand(-15, 15), y + rand(-15, 15));
+  for (let i = 0; i < 3; i++) {
+    drawZigzag(ctx, rand(-15, 15), rand(-15, 15));
   }
 
-  if (Math.random() < 0.4) {
-    drawZigzag(ctx, x + rand(-10, 15), y + rand(-10, 15));
-  }
+  ctx.restore();
 }
 
 // 手紙全体を描く
@@ -363,14 +367,13 @@ function drawLetter(message) {
 
   ctx.clearRect(0, 0, 900, 330);
 
-  // 紙に薄い鉛筆の跡
   const chars = Array.from(message);
 
-  // 一文字ずつ書いたつもりの落書き
+  // 左から右へ書いたように配置
   const perLine = 9;
-  const startX = 35;
-  const startY = 65;
-  const gapX = 92;
+  const startX = 65;
+  const startY = 85;
+  const gapX = 88;
   const gapY = 125;
 
   chars.forEach((char, i) => {
@@ -379,34 +382,36 @@ function drawLetter(message) {
     const row = Math.floor(i / perLine);
     const col = i % perLine;
 
-    const x = startX + col * gapX + rand(-20, 20);
-    const y = startY + row * gapY + rand(-20, 20);
+    const x = startX + col * gapX + rand(-12, 12);
+    const y = startY + row * gapY + rand(-16, 16);
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(rand(-0.6, 0.6));
-    ctx.scale(rand(0.65, 1.4), rand(0.65, 1.4));
+
+    // 子どもらしい大きさ・傾きのばらつき
+    ctx.rotate(rand(-0.35, 0.35));
+    ctx.scale(rand(0.8, 1.3), rand(0.8, 1.3));
 
     drawScribbleGroup(ctx, 0, 0);
 
     ctx.restore();
+
+    // ときどき勢い余って書きなぐる
+    if (Math.random() < 0.08) {
+      drawMess(ctx, x + rand(-10, 10), y + rand(-8, 8));
+    }
   });
 
-  // 文字の間にも自由な落書き
-  for (let i = 0; i < 12; i++) {
-    const x = rand(20, 880);
-    const y = rand(25, 300);
+  // 文字の間に少しだけ自由な落書き
+  for (let i = 0; i < 5; i++) {
+    const x = rand(25, 875);
+    const y = rand(30, 300);
 
     if (Math.random() < 0.5) {
       drawLoop(ctx, x, y);
     } else {
       drawWave(ctx, x, y);
     }
-  }
-
-  // 紙の端のほうにも謎の線
-  for (let i = 0; i < 8; i++) {
-    drawZigzag(ctx, rand(10, 850), rand(10, 310));
   }
 }
 
