@@ -10,42 +10,37 @@
 
 body {
   margin: 0;
-  padding: 24px 16px;
+  padding: 22px 16px;
   background: #102c28;
   color: #fff8e8;
   font-family: sans-serif;
   text-align: center;
 }
 
-h1 {
-  color: #f5d58a;
-  font-size: 25px;
-}
-
+h1 { color: #f5d58a; font-size: 25px; }
 .subtitle { color: #c9d9ce; }
 
 .info {
   margin: 20px auto;
   color: #f5d58a;
+  line-height: 1.8;
 }
 
 .letter {
-  background: #fff3d8;
+  background: #f8eedb;
   color: #493322;
   border-radius: 12px;
-  padding: 28px 16px;
-  margin: 25px auto;
-  max-width: 420px;
+  padding: 20px 10px;
+  margin: 24px auto;
+  max-width: 500px;
   box-shadow: 0 5px 15px #0005;
 }
 
-.handwriting {
-  font-size: 28px;
-  line-height: 2;
-  font-family: cursive;
-  transform: rotate(-2deg);
-  white-space: pre-line;
-  min-height: 120px;
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px auto;
 }
 
 input {
@@ -69,63 +64,51 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: .5;
-}
+#next { background: #27765c; }
+button:disabled { opacity: .5; }
 
 #result {
   margin: 20px auto;
-  min-height: 65px;
+  min-height: 75px;
   font-size: 18px;
   line-height: 1.7;
 }
 
-.correct {
-  animation: bounce .5s ease;
-  color: #ffe28b;
+.correct { color: #ffe28b; }
+.wrong { color: #ffb7a8; }
+
+.answer-reveal {
+  background: #fff3d8;
+  color: #493322;
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 14px;
 }
 
-.wrong {
-  animation: shake .4s ease;
-  color: #ffb7a8;
-}
-
-@keyframes bounce {
-  0%,100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
-
-@keyframes shake {
-  0%,100% { transform: translateX(0); }
-  25% { transform: translateX(-8px); }
-  75% { transform: translateX(8px); }
-}
-
-#next { background: #27765c; }
+.hidden { display: none; }
 </style>
 </head>
 
 <body>
 
 <h1>🎄 サンタへの手紙、読める？</h1>
-<p class="subtitle">親の読解力が試されるクリスマスゲーム</p>
+<p class="subtitle">このミミズ文字、解読できますか？</p>
 
 <div class="info">
-  <span id="number">第1問</span>
-  <br>
+  <span id="number">第1問</span><br>
   正解数：<span id="score">0</span>
 </div>
 
 <div class="letter">
   <p>🎅 サンタさんへ</p>
-  <div class="handwriting" id="letter"></div>
+  <canvas id="scribble" width="900" height="330"></canvas>
   <p>おねがいします！</p>
   <p>🎄 より</p>
 </div>
 
-<p>さて、この子が欲しいものは？</p>
+<p>この子は何をお願いしている？</p>
 
-<input id="answer" placeholder="プレゼントを入力してね">
+<input id="answer" placeholder="解読した内容を入力してね">
 
 <br>
 <button id="check" onclick="checkAnswer()">解読する！</button>
@@ -136,39 +119,44 @@ button:disabled {
 <script>
 const questions = [
   {
-    letter: "ぷりんせすの\nぴんくの\nおもちゃがほちい！",
+    letter: "プリンセスのおもちゃがほしい",
     answer: "プリンセスのおもちゃ",
-    keywords: ["プリンセス", "ぴんく", "ピンク"]
+    keywords: ["プリンセス", "おもちゃ"]
   },
   {
-    letter: "あんぱんまんの\nあかい くるまが\nほちいの！",
+    letter: "アンパンマンの車がほしい",
     answer: "アンパンマンの車",
     keywords: ["アンパンマン", "あんぱんまん"]
   },
   {
-    letter: "きらきらの\nぴかぴかの\nくちゅがほちい！",
+    letter: "キラキラの靴がほしい",
     answer: "キラキラの靴",
-    keywords: ["くつ", "靴", "シューズ"]
+    keywords: ["靴", "くつ", "シューズ"]
   },
   {
-    letter: "おっきい\nくましゃん\nだっこちたい！",
-    answer: "大きなクマのぬいぐるみ",
-    keywords: ["くま", "クマ", "熊"]
+    letter: "大きなくまのぬいぐるみがほしい",
+    answer: "くまのぬいぐるみ",
+    keywords: ["くま", "熊", "ぬいぐるみ"]
   },
   {
-    letter: "ぷりきゅあの\nすてっきで\nまほうちたい！",
+    letter: "プリキュアのステッキがほしい",
     answer: "プリキュアのステッキ",
-    keywords: ["ステッキ", "すてっき", "魔法"]
+    keywords: ["プリキュア", "ステッキ"]
   },
   {
-    letter: "ちいちゃい\nねこしゃんの\nおにんぎょう！",
-    answer: "猫のぬいぐるみ",
+    letter: "ねこのお人形がほしい",
+    answer: "ねこのお人形",
     keywords: ["ねこ", "猫", "ネコ"]
   },
   {
-    letter: "おかち いっぱい\nたべたいの！\nちょこれーと！",
+    letter: "チョコレートがいっぱいほしい",
     answer: "チョコレート",
-    keywords: ["チョコ", "ちょこれーと"]
+    keywords: ["チョコ", "チョコレート"]
+  },
+  {
+    letter: "赤い自転車がほしい",
+    answer: "赤い自転車",
+    keywords: ["自転車", "じてんしゃ", "チャリ"]
   }
 ];
 
@@ -178,43 +166,170 @@ let score = 0;
 let number = 0;
 let answered = false;
 
+// ランダムな数字
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+// 文字を一文字ずつ崩して描く
+function drawWobblyChar(ctx, char, x, y) {
+  const temp = document.createElement("canvas");
+  temp.width = 110;
+  temp.height = 110;
+
+  const t = temp.getContext("2d");
+
+  t.fillStyle = "#292622";
+  t.font = "bold 78px sans-serif";
+  t.textAlign = "center";
+  t.textBaseline = "middle";
+
+  t.save();
+  t.translate(55, 55);
+  t.rotate(rand(-0.3, 0.3));
+  t.scale(rand(0.65, 1.3), rand(0.65, 1.3));
+  t.fillText(char, rand(-5, 5), rand(-5, 5));
+  t.restore();
+
+  // 横方向に文字をずらして崩す
+  const strip = 5;
+
+  for (let sy = 0; sy < 110; sy += strip) {
+    ctx.globalAlpha = rand(0.55, 0.95);
+    ctx.drawImage(
+      temp,
+      0, sy, 110, strip,
+      x + rand(-12, 12),
+      y + sy + rand(-4, 4),
+      110, strip + 1
+    );
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+// 鉛筆のぐちゃぐちゃ線を追加
+function drawScratch(ctx, x, y) {
+  ctx.save();
+  ctx.strokeStyle = "#37322c";
+  ctx.lineWidth = rand(1.5, 3.5);
+  ctx.globalAlpha = rand(0.35, 0.8);
+  ctx.lineCap = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+
+  let px = x;
+  let py = y;
+
+  for (let i = 0; i < 5; i++) {
+    px += rand(-18, 18);
+    py += rand(-15, 15);
+    ctx.lineTo(px, py);
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+
+// 手紙を描画
+function drawLetter(message) {
+  const canvas = document.getElementById("scribble");
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0, 0, 900, 330);
+
+  // 文字の配置
+  const chars = Array.from(message);
+  const perLine = 8;
+  const startX = 35;
+  const startY = 15;
+  const gapX = 105;
+  const gapY = 145;
+
+  chars.forEach((char, i) => {
+    if (char === " ") return;
+
+    const row = Math.floor(i / perLine);
+    const col = i % perLine;
+
+    const x = startX + col * gapX + rand(-12, 12);
+    const y = startY + row * gapY + rand(-8, 8);
+
+    drawWobblyChar(ctx, char, x, y);
+  });
+
+  // 上からランダムな線を重ねる
+  for (let i = 0; i < 30; i++) {
+    drawScratch(ctx, rand(20, 880), rand(10, 310));
+  }
+
+  // ぐるぐるの謎の落書き
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.strokeStyle = "#38332e";
+    ctx.globalAlpha = rand(0.35, 0.7);
+    ctx.lineWidth = rand(2, 4);
+
+    ctx.beginPath();
+
+    const x = rand(50, 850);
+    const y = rand(30, 290);
+
+    ctx.ellipse(
+      x, y,
+      rand(8, 25),
+      rand(5, 20),
+      rand(-1, 1),
+      0, Math.PI * 2
+    );
+
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.globalAlpha = 1;
+}
+
 function nextQuestion() {
   if (remaining.length === 0) {
     remaining = questions.map((_, i) => i);
   }
 
-  const randomIndex = Math.floor(Math.random() * remaining.length);
-  const selected = remaining.splice(randomIndex, 1)[0];
+  const index = Math.floor(Math.random() * remaining.length);
+  const selected = remaining.splice(index, 1)[0];
 
   current = questions[selected];
+
   number++;
   answered = false;
 
-  document.getElementById("letter").textContent = current.letter;
   document.getElementById("number").textContent =
     "第" + number + "問";
+
   document.getElementById("score").textContent = score;
+
+  drawLetter(current.letter);
+
   document.getElementById("answer").value = "";
   document.getElementById("answer").disabled = false;
-  document.getElementById("result").textContent = "";
+  document.getElementById("result").innerHTML = "";
   document.getElementById("result").className = "";
+
   document.getElementById("check").hidden = false;
   document.getElementById("next").hidden = true;
-  document.getElementById("answer").focus();
 }
 
 function checkAnswer() {
   if (answered) return;
 
-  const input = document.getElementById("answer").value
-    .trim()
-    .replace(/\s/g, "")
-    .toLowerCase();
+  const input = document.getElementById("answer")
+    .value.trim().replace(/\s/g, "").toLowerCase();
 
   const result = document.getElementById("result");
 
   if (!input) {
-    result.textContent = "まずは答えを入力してね！";
+    result.textContent = "まずは解読してみてね！";
     return;
   }
 
@@ -226,18 +341,24 @@ function checkAnswer() {
 
   if (correct) {
     score++;
+
     result.innerHTML =
-      "🎉🎉 大正解！！<br>" +
-      "正解は「" + current.answer + "」！<br>" +
-      "サンタさんも大喜び！🎅✨";
+      "🎉 正解！！<br>" +
+      "サンタさん、これで準備できるね！";
     result.className = "correct";
   } else {
     result.innerHTML =
-      "🎁 おしい！！<br>" +
-      "正解は「" + current.answer + "」でした！<br>" +
-      "次の手紙に挑戦しよう！";
+      "🤔 おしい！<br>" +
+      "正解は「" + current.answer + "」でした！";
     result.className = "wrong";
   }
+
+  // 解答後に本当の手紙を公開
+  result.innerHTML +=
+    '<div class="answer-reveal">' +
+    "本当の手紙は……<br><strong>" +
+    current.letter +
+    "</strong></div>";
 
   document.getElementById("score").textContent = score;
   document.getElementById("answer").disabled = true;
