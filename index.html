@@ -4,10 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>サンタへの手紙、読める？</title>
+<meta name="description" content="子どもが書いたようなミミズ文字のサンタへの手紙を解読する無料ゲーム！あなたは何問読める？">
+<title>サンタへの手紙、読める？｜Buggy Game Factory</title>
 
 <style>
 * { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
@@ -163,17 +168,9 @@ button:active {
   font-weight: bold;
 }
 
-.x-button {
-  background: #222;
-}
-
-.copy-button {
-  background: #27765c;
-}
-
-.native-button {
-  background: #a87936;
-}
+.x-button { background: #222; }
+.copy-button { background: #27765c; }
+.native-button { background: #a87936; }
 
 .restart-button {
   background: #c53c3c;
@@ -188,6 +185,62 @@ button:active {
   line-height: 1.6;
 }
 
+/* サイト情報 */
+
+.site-info {
+  max-width: 700px;
+  margin: 55px auto 0;
+  padding: 28px 16px 20px;
+  border-top: 1px solid #55736a;
+  color: #c9d9ce;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 22px;
+  margin-bottom: 30px;
+}
+
+.site-nav a,
+.site-info a {
+  color: #f5d58a;
+  text-decoration: underline;
+}
+
+.info-section {
+  margin: 30px 0;
+  padding-top: 18px;
+  border-top: 1px solid #36564d;
+  scroll-margin-top: 20px;
+}
+
+.info-section h2 {
+  color: #f5d58a;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.info-section p {
+  margin: 8px 0;
+}
+
+.site-copy {
+  margin-top: 35px;
+  text-align: center;
+  color: #9eb5aa;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 18px 12px; }
+  h1 { font-size: 22px; }
+  .site-info { padding-left: 8px; padding-right: 8px; }
+}
 </style>
 </head>
 
@@ -657,6 +710,11 @@ function showFinalResult() {
         貼り付けてもシェアできるよ！
       </p>
 
+      <button class="restart-button"
+        onclick="restartGame()">
+        🔄 もう一度遊ぶ！
+      </button>
+
     </div>
     `
   );
@@ -703,6 +761,118 @@ function restartGame() {
 nextQuestion();
 
 </script>
+
+<footer class="site-info">
+
+  <nav class="site-nav">
+    <a href="#how-to-play">遊び方</a>
+    <a href="#about">運営者情報</a>
+    <a href="#privacy">プライバシーポリシー</a>
+  </nav>
+
+  <section class="info-section" id="how-to-play">
+    <h2>🎮 遊び方</h2>
+    <p>
+      サンタさんに届いた、子どもが書いたような
+      ミミズ文字の手紙を解読するゲームです。
+    </p>
+    <p>
+      画面に表示された手紙を見て、
+      何をお願いしているのか入力してください。
+    </p>
+    <p>
+      全8問に挑戦して、あなたの解読力を試してみよう！
+      正解数に応じて称号がもらえます。
+    </p>
+    <p>
+      最後には結果をXやその他のSNSでシェアできます。
+    </p>
+  </section>
+
+  <section class="info-section" id="about">
+    <h2>🏭 運営者情報</h2>
+    <p><strong>サイト名：</strong>Buggy Game Factory</p>
+    <p><strong>運営形態：</strong>個人運営</p>
+    <p>
+      Buggy Game Factoryでは、
+      ちょっと変で、ちょっとくだらない、
+      ブラウザで遊べるオリジナルミニゲームを制作・公開しています。
+    </p>
+    <p>
+      暇つぶしに、思わず誰かに教えたくなるような
+      ゲームを目指しています。
+    </p>
+  </section>
+
+  <section class="info-section" id="privacy">
+    <h2>🔒 プライバシーポリシー</h2>
+
+    <p><strong>1. 個人情報の取り扱い</strong></p>
+    <p>
+      当サイトでは、現在、利用者の氏名・住所・電話番号・
+      メールアドレスなどの個人情報を入力・収集する仕組みを
+      設けていません。
+    </p>
+
+    <p><strong>2. ゲーム内の入力情報</strong></p>
+    <p>
+      ゲーム内で入力された回答は、ゲームの判定に使用されます。
+      現在、回答内容をサーバーへ送信したり、
+      データベースに保存したりする仕組みはありません。
+    </p>
+
+    <p><strong>3. Cookie・アクセス解析について</strong></p>
+    <p>
+      当サイトでは、現在、独自のアクセス解析ツールを
+      使用していません。また、当サイト独自のCookieを
+      利用したアクセス追跡は行っていません。
+    </p>
+    <p>
+      ただし、サイトの公開・配信に利用する外部サービスにおいて、
+      技術情報やアクセス情報が取り扱われる場合があります。
+      詳細は各サービスの規約・プライバシーポリシーをご確認ください。
+    </p>
+
+    <p><strong>4. 外部サービスについて</strong></p>
+    <p>
+      当サイトには、Xなど外部サービスへの共有機能があります。
+      共有機能を利用した場合、各サービスの利用規約や
+      プライバシーポリシーに従って情報が取り扱われます。
+    </p>
+
+    <p><strong>5. 広告について</strong></p>
+    <p>
+      当サイトでは、現在、広告配信サービスを利用していません。
+      今後、第三者配信の広告サービスを導入する場合は、
+      Cookie等を使用して利用者の興味に応じた広告が
+      表示されることがあります。
+      広告サービスを導入する際には、
+      必要な情報を本ポリシーに追記します。
+    </p>
+
+    <p><strong>6. 免責事項</strong></p>
+    <p>
+      当サイトのコンテンツやサービスについて、
+      可能な限り正確な情報を提供するよう努めていますが、
+      内容の正確性や安全性を保証するものではありません。
+      当サイトの利用によって生じた損害について、
+      運営者は責任を負いかねる場合があります。
+    </p>
+
+    <p><strong>7. ポリシーの変更</strong></p>
+    <p>
+      本ポリシーは、法令の変更やサイト内容の変更に応じて、
+      予告なく改定することがあります。
+    </p>
+
+    <p><strong>制定日：</strong>2026年12月19日</p>
+  </section>
+
+  <div class="site-copy">
+    © 2026 Buggy Game Factory
+  </div>
+
+</footer>
 
 </body>
 </html>
