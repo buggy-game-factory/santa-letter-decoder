@@ -185,6 +185,26 @@ button:active {
   line-height: 1.6;
 }
 
+/* 広告スペース */
+
+.ad-container {
+  max-width: 500px;
+  min-height: 100px;
+  margin: 35px auto;
+  padding: 15px;
+  background: #183b34;
+  border: 1px dashed #55736a;
+  border-radius: 8px;
+  color: #9eb5aa;
+  font-size: 12px;
+}
+
+.ad-label {
+  margin-bottom: 8px;
+  color: #9eb5aa;
+  font-size: 11px;
+}
+
 /* サイト情報 */
 
 .site-info {
@@ -761,6 +781,12 @@ function restartGame() {
 nextQuestion();
 
 </script>
+
+<!-- 広告スペース：ゲーム・結果発表の下 -->
+<div class="ad-container">
+  <div class="ad-label">スポンサーリンク</div>
+  <!-- ここにAdSenseなどの広告コードを設置 -->
+</div>
 
 <footer class="site-info">
 
